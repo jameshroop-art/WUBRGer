@@ -15,6 +15,10 @@ export default tseslint.config(
       ".nitro/**",
       "node_modules/**",
       "src/routeTree.gen.ts",
+      // Generated / vendored bundles (Vite output for the APK, ONNX Runtime Web).
+      "android/assets/**",
+      "android/build/**",
+      "public/cv/vendor/**",
     ],
   },
   js.configs.recommended,

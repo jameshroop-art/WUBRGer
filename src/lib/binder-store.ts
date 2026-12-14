@@ -722,7 +722,7 @@ export const useBinder = create<BinderState>()(
           const p = defaultPrinting(c.oracle_id);
           if (p?.type_line.includes("Land")) lands += c.qty;
         }
-        let need = Math.max(0, targetLands - lands);
+        const need = Math.max(0, targetLands - lands);
         if (!need) {
           set({ toast: "Land count already there" });
           return;

@@ -7,14 +7,11 @@ import { CardTile } from "@/components/card-tile";
 import type { NetworkPolicy, Printing } from "@/lib/types";
 
 function networkBlocksScryfall(policy: NetworkPolicy): string | null {
-  // Manual still allows this user-initiated pull (same idea as Refresh owned prices).
-  // Wi-Fi only mirrors runWorkersIfDue: skip on cellular / data-saver.
-  if (typeof navigator !== "undefined" && "connection" in navigator) {
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; type?: string } }).connection;
-    if (policy === "wifi_only" && (conn?.saveData || conn?.type === "cellular")) {
-      return "Wi-Fi only — connect to Wi-Fi (or allow mobile in Settings) to search Scryfall.";
-    }
-  }
+  // Typing in "Look up a card" is a user-initiated pull, like "Pull this id"
+  // on the card sheet ("one-card, mobile ok"). The Wi-Fi only policy is for
+  // background workers (see runWorkersIfDue / Settings: "Workers skip on
+  // mobile"), so it must not block an explicit search on cellular.
+  void policy;
   return null;
 }
 

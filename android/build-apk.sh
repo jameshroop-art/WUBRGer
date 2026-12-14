@@ -9,6 +9,16 @@ KEY="$ROOT/android/debug.keystore"
 
 export ANDROID_HOME="$SDK"
 export ANDROID_SDK_ROOT="$SDK"
+if [[ -n "${JAVA_HOME:-}" ]]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
+
+# build-tools 34.0.0 ships D8 8.2.x, which crashes (NullPointerException in
+# String.length) on anonymous classes compiled by JDK 21+ javac, even with
+# --release 17 (see https://github.com/slint-ui/slint/issues/4973). Use JDK 17.
+JAVAC_MAJOR="$(javac -version 2>&1 | sed -E 's/^javac ([0-9]+).*/\1/')"
+if [[ "$JAVAC_MAJOR" =~ ^[0-9]+$ ]] && (( JAVAC_MAJOR >= 21 )); then
+  echo "error: javac $JAVAC_MAJOR found; build-tools 34 d8 needs JDK 17. Set JAVA_HOME to a JDK 17." >&2
+  exit 1
+fi
 
 cd "$ROOT"
 npx vite build --config vite.android.config.ts
@@ -40,8 +50,8 @@ FLATS=$(find "$OUT/flat" -name '*.flat' | tr '\n' ' ')
   --java "$OUT/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 2 \
-  --version-name 1.0.1 \
+  --version-code 16 \
+  --version-name 1.7.1 \
   --auto-add-overlay \
   $FLATS
 

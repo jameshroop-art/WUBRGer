@@ -40,6 +40,13 @@ export function rememberPrinting(p: Printing) {
 }
 
 export function printingFromScryfall(card: Record<string, unknown>): Printing {
+  // Multi-face cards (split, MDFC, transform, adventure) carry oracle_text and
+  // sometimes mana_cost only on card_faces: https://scryfall.com/docs/api/cards
+  const faces = Array.isArray(card.card_faces)
+    ? (card.card_faces as { oracle_text?: string; mana_cost?: string }[])
+    : [];
+  const faceText = faces.map((f) => f.oracle_text ?? "").filter(Boolean).join("\n//\n");
+  const faceCost = faces.map((f) => f.mana_cost ?? "").filter(Boolean).join(" // ");
   const img = (card.image_uris as Record<string, string> | undefined) ??
     ((card.card_faces as { image_uris?: Record<string, string> }[] | undefined)?.[0]?.image_uris);
   return {
@@ -51,10 +58,10 @@ export function printingFromScryfall(card: Record<string, unknown>): Printing {
     collector_number: String(card.collector_number ?? ""),
     lang: String(card.lang ?? "en"),
     rarity: String(card.rarity ?? ""),
-    mana_cost: String(card.mana_cost ?? ""),
+    mana_cost: String(card.mana_cost ?? (faceCost || "")),
     cmc: Number(card.cmc ?? 0),
     type_line: String(card.type_line ?? ""),
-    oracle_text: String(card.oracle_text ?? ""),
+    oracle_text: String(card.oracle_text ?? faceText),
     colors: Array.isArray(card.colors) ? (card.colors as string[]) : [],
     color_identity: Array.isArray(card.color_identity) ? (card.color_identity as string[]) : [],
     power: card.power == null ? null : String(card.power),
